@@ -1,0 +1,31 @@
+name: angrau_dashboard
+description: ANGRAU Climate Dashboard Web App
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI / fonts / charts
+  google_fonts: ^5.0.0
+  fl_chart: ^0.68.0
+
+  # mobile file + sharing
+  path_provider: ^2.0.15
+  share_plus: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/angrau_logo.png
