@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANGRAU Farm Station – APSARA</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header class="site-header">
+  <!-- Left: ANGRAU Logo -->
+ <div class="hdr-logo-left">
+  <img src="https://angrau.ac.in/UPLOADS/ANGRAU_Logos/ANGRAU_Logo-min_03112023113542.png" alt="ANGRAU" style="width:64px;height:64px;object-fit:contain;border-radius:50%;background:white;padding:3px;">
+</div>
+
+  <!-- Center: University Title -->
+  <div class="hdr-center">
+    <div class="hdr-univ">Acharya N.G.Ranga Agricultural University</div>
+    <div class="hdr-station">ANGRAU Farm Station</div>
+   <div class="hdr-project" style="color:#000000; font-weight:bold;">Centre for Andhra Pradesh Sensors and Smart Applications Research in Agriculture ( APSARA )</div>
+  </div>
+
+  <!-- Right: APSARA + RPTO logos -->
+<div class="hdr-logo-right">
+  <div class="apsara-logo-wrap">
+    <img src="https://djangotestcase.s3.ap-south-1.amazonaws.com/APSARA+Logo+Modified.jpeg" alt="APSARA" style="width:56px;height:56px;object-fit:contain;">
+    <div class="apsara-lbl">APSARA</div>
+  </div>
+  
+</div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     TOOLBAR
+════════════════════════════════════════ -->
+<div class="toolbar">
+  <div class="tb-grp">
+    <label class="tb-lbl">Node Id:</label>
+    <select id="nodeSelect" class="tb-sel" onchange="switchNode(this.value)">
+      <option value="LAM-CHL-F1">LAM-CHL-F1</option>
+      <option value="GNT-APR-F2">GNT-APR-F2</option>
+      <option value="VJA-PDY-F3">VJA-PDY-F3</option>
+      <option value="NLR-CHI-F4">NLR-CHI-F4</option>
+    </select>
+  </div>
+  <div class="tb-grp">
+    <button class="tb-btn" onclick="downloadData()">⬇ Download</button>
+  </div>
+  <div class="tb-grp gps-grp">
+    <span class="pin-ico">📍</span>
+    <span id="gpsCoords" class="gps-txt">Lat 16.12345678°S Lon 80.32456789°E</span>
+  </div>
+  <div class="tb-grp">
+    <label class="tb-lbl">Show Data of :</label>
+    <input type="date" id="dateInput" class="tb-date" value="2022-06-23" onchange="onDateChange()">
+  </div>
+  <div class="tb-grp">
+    <button class="tb-btn combined-btn" onclick="alert('Switch tabs using the Macro / Micro / Soil buttons on the right panel.')">Combined Analytical View</button>
+  </div>
+  <div class="tb-grp">
+    <label class="tb-lbl">View:</label>
+    <select id="viewMode" class="tb-sel" onchange="switchView(this.value)">
+      <option value="day">Today (Hourly)</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+    </select>
+  </div>
+  <div class="tb-grp">
+    <input type="text" id="mobileNum" placeholder="Mobile Number" class="tb-input">
+    <button class="tb-btn" onclick="sendSMS()">Send SMS</button>
+  </div>
+  <div class="tb-grp">
+    <button class="tb-btn login-btn" onclick="alert('Login feature coming soon.')">👤 Log in</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TWO-COLUMN BODY (50 / 50)
+════════════════════════════════════════ -->
+<div class="body-split">
+
+  <!-- ══════════ LEFT HALF ══════════ -->
+  <div class="left-half">
+
+    <!-- Section Header Row -->
+    <div class="sec-hdr-row">
+      <a href="#" class="sec-link">Current Data</a>
+      <span class="sec-update" id="lastUpdate">Last Update: 05/05/2026, 13:06:08</span>
+    </div>
+
+    <!-- MACRO CLIMATE -->
+    <div class="clim-sec macro-sec">
+      <div class="clim-ttl macro-ttl">Ambient Weather (Macro Climate)</div>
+      <!-- Row 1: 4 cards -->
+      <div class="card-row">
+        <div class="scard macro-card">
+          <span class="sc-ico thermo-ico">🌡️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">TEMPERATURE</div>
+            <div class="sc-val" id="m-temp">37.72 °C</div>
+            <div class="sc-mm">↑ <span id="m-temp-max">39.56</span> °C<br>↓ <span id="m-temp-min">33.76</span> °C</div>
+          </div>
+        </div>
+        <div class="scard macro-card">
+          <span class="sc-ico">💧</span>
+          <div class="sc-body">
+            <div class="sc-lbl">HUMIDITY</div>
+            <div class="sc-val" id="m-hum">46.4 %</div>
+            <div class="sc-mm">↑ <span id="m-hum-max">51.39</span> %<br>↓ <span id="m-hum-min">39.39</span> %</div>
+          </div>
+        </div>
+        <div class="scard macro-card">
+          <span class="sc-ico">🔵</span>
+          <div class="sc-body">
+            <div class="sc-lbl">PRESSURE</div>
+            <div class="sc-val" id="m-pres">1.0000 bar</div>
+            <div class="sc-mm">↑ <span id="m-pres-max">1.0012</span><br>↓ <span id="m-pres-min">0.9958</span></div>
+          </div>
+        </div>
+        <div class="scard macro-card">
+          <span class="sc-ico">☀️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">LIGHT INTEN.</div>
+            <div class="sc-val" id="m-lux">4.36 lx</div>
+            <div class="sc-mm">↑ <span id="m-lux-max">158.4</span> lx<br>↓ <span id="m-lux-min">0</span> lx</div>
+          </div>
+        </div>
+      </div>
+      <!-- Row 2: 3 cards -->
+      <div class="card-row">
+        <div class="scard macro-card">
+          <span class="sc-ico">💨</span>
+          <div class="sc-body">
+            <div class="sc-lbl">WIND SPEED</div>
+            <div class="sc-val" id="m-wind">0.03 km/h</div>
+            <div class="sc-mm">↑ <span id="m-wind-max">1</span> km/h<br>↓ <span id="m-wind-min">0</span> km/h</div>
+          </div>
+        </div>
+        <div class="scard macro-card dir-card">
+          <span class="sc-ico compass-ico" id="compassIco">🧭</span>
+          <div class="sc-body">
+            <div class="sc-lbl">WIND DIRECTION</div>
+            <div class="sc-val dir-val" id="m-dir">W</div>
+          </div>
+        </div>
+        <div class="scard macro-card">
+          <span class="sc-ico">🌧️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">RAINFALL</div>
+            <div class="sc-val" id="m-rain">0.00 mm</div>
+          </div>
+        </div>
+        <!-- empty slot to maintain 4-col alignment -->
+        <div class="scard-placeholder"></div>
+      </div>
+    </div>
+
+    <!-- MICRO CLIMATE -->
+    <div class="clim-sec micro-sec">
+      <div class="clim-ttl micro-ttl">Micro Climate</div>
+      <!-- Row 1: 4 cards -->
+      <div class="card-row">
+        <div class="scard micro-card">
+          <span class="sc-ico thermo-ico">🌡️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">TEMPERATURE</div>
+            <div class="sc-val" id="u-temp">36.04 °C</div>
+            <div class="sc-mm">↑ <span id="u-temp-max">37.43</span> °C<br>↓ <span id="u-temp-min">33.33</span> °C</div>
+          </div>
+        </div>
+        <div class="scard micro-card">
+          <span class="sc-ico">💧</span>
+          <div class="sc-body">
+            <div class="sc-lbl">HUMIDITY</div>
+            <div class="sc-val" id="u-hum">44.98 %</div>
+            <div class="sc-mm">↑ <span id="u-hum-max">53.06</span> %<br>↓ <span id="u-hum-min">41.06</span> %</div>
+          </div>
+        </div>
+        <div class="scard micro-card">
+          <span class="sc-ico">🔵</span>
+          <div class="sc-body">
+            <div class="sc-lbl">PRESSURE</div>
+            <div class="sc-val" id="u-pres">1.0000 bar</div>
+            <div class="sc-mm">↑ <span id="u-pres-max">1.0024</span><br>↓ <span id="u-pres-min">0.9972</span></div>
+          </div>
+        </div>
+        <div class="scard micro-card">
+          <span class="sc-ico">☀️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">LIGHT INTEN.</div>
+            <div class="sc-val" id="u-lux">4.22 lx</div>
+            <div class="sc-mm">↑ <span id="u-lux-max">4.67</span> lx<br>↓ <span id="u-lux-min">3.67</span> lx</div>
+          </div>
+        </div>
+      </div>
+      <!-- Row 2: wind + crop + height -->
+      <div class="card-row">
+        <div class="scard micro-card">
+          <span class="sc-ico">💨</span>
+          <div class="sc-body">
+            <div class="sc-lbl">WIND SPEED</div>
+            <div class="sc-val" id="u-wind">0.07 km/h</div>
+            <div class="sc-mm">↑ <span id="u-wind-max">1</span> km/h<br>↓ <span id="u-wind-min">0</span> km/h</div>
+          </div>
+        </div>
+        <div class="scard micro-card crop-card">
+          <span class="sc-ico">🌿</span>
+          <div class="sc-body">
+            <div class="sc-lbl">CROP DETAILS</div>
+            <div class="sc-val" id="cropType">Cotton</div>
+            <div class="sc-mm">DOS: <span id="cropDOS">24.11.21</span></div>
+          </div>
+        </div>
+        <div class="scard micro-card crop-card">
+          <span class="sc-ico">🌱</span>
+          <div class="sc-body">
+            <div class="sc-lbl">CROP HEIGHT</div>
+            <div class="sc-val" id="cropHeight">201.8 cm</div>
+          </div>
+        </div>
+        <div class="scard-placeholder"></div>
+      </div>
+    </div>
+
+    <!-- SOIL PARAMETERS BAR -->
+    <div class="soil-bar" onclick="toggleSoil()">
+      Soil Parameters
+      <span id="soilArrow" class="soil-arrow">▶</span>
+    </div>
+    <div id="soilPanel" class="soil-panel" style="display:none;">
+      <div class="card-row">
+        <div class="scard soil-card">
+          <span class="sc-ico">🧪</span>
+          <div class="sc-body">
+            <div class="sc-lbl">NITROGEN (N)</div>
+            <div class="sc-val" id="soil-n">142 mg/kg</div>
+          </div>
+        </div>
+        <div class="scard soil-card">
+          <span class="sc-ico">🧪</span>
+          <div class="sc-body">
+            <div class="sc-lbl">PHOSPHORUS (P)</div>
+            <div class="sc-val" id="soil-p">38 mg/kg</div>
+          </div>
+        </div>
+        <div class="scard soil-card">
+          <span class="sc-ico">🧪</span>
+          <div class="sc-body">
+            <div class="sc-lbl">POTASSIUM (K)</div>
+            <div class="sc-val" id="soil-k">210 mg/kg</div>
+          </div>
+        </div>
+        <div class="scard soil-card">
+          <span class="sc-ico">⚗️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">SOIL pH</div>
+            <div class="sc-val" id="soil-ph">6.8</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="scard soil-card">
+          <span class="sc-ico">💧</span>
+          <div class="sc-body">
+            <div class="sc-lbl">TDS</div>
+            <div class="sc-val" id="soil-tds">480 ppm</div>
+          </div>
+        </div>
+        <div class="scard soil-card">
+          <span class="sc-ico">🌫️</span>
+          <div class="sc-body">
+            <div class="sc-lbl">SOIL MOISTURE</div>
+            <div class="sc-val" id="soil-moist">34.2 %</div>
+          </div>
+        </div>
+        <div class="scard-placeholder"></div>
+        <div class="scard-placeholder"></div>
+      </div>
+    </div>
+
+  </div><!-- end left-half -->
+
+  <!-- ══════════ RIGHT HALF ══════════ -->
+  <div class="right-half">
+
+    <!-- Section Header Row -->
+    <div class="sec-hdr-row right-hdr-row">
+      <a href="#" class="sec-link">Climate, Soil, Water and Crop Analytics</a>
+      <div class="tab-btns">
+        <button class="tab-btn tab-active" id="tabBtnMacro" onclick="switchTab('macro')">Macro Climate</button>
+        <button class="tab-btn" id="tabBtnMicro" onclick="switchTab('micro')">Micro Climate</button>
+        <button class="tab-btn" id="tabBtnSoil"  onclick="switchTab('soil')">Soil / Water</button>
+      </div>
+    </div>
+
+    <!-- MACRO TAB -->
+    <div id="tabMacro" class="tab-panel tab-active-panel">
+      <div class="param-bar">
+        <span class="param-bar-dot" style="background:#00bcd4;"></span>
+        Macro Climate Parameters
+      </div>
+      <div class="charts-3col">
+        <div class="chbox"><div class="chttl">Temperature(Macro)</div><div class="chcanvas-wrap"><canvas id="cMacroTemp"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Humidity(Macro)</div><div class="chcanvas-wrap"><canvas id="cMacroHum"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Pressure(Macro)</div><div class="chcanvas-wrap"><canvas id="cMacroPres"></canvas></div></div>
+        <div class="chbox"><div class="chttl">WindSpeed(Macro)</div><div class="chcanvas-wrap"><canvas id="cMacroWind"></canvas></div></div>
+        <div class="chbox"><div class="chttl">LightIntensity(Macro)</div><div class="chcanvas-wrap"><canvas id="cMacroLux"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Rainfall(Macro)</div><div class="chcanvas-wrap"><canvas id="cMacroRain"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- MICRO TAB -->
+    <div id="tabMicro" class="tab-panel">
+      <div class="param-bar">
+        <span class="param-bar-dot" style="background:#4caf50;"></span>
+        Micro Climate Parameters
+      </div>
+      <div class="charts-3col">
+        <div class="chbox"><div class="chttl">Temperature(Micro)</div><div class="chcanvas-wrap"><canvas id="cMicroTemp"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Humidity(Micro)</div><div class="chcanvas-wrap"><canvas id="cMicroHum"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Pressure(Micro)</div><div class="chcanvas-wrap"><canvas id="cMicroPres"></canvas></div></div>
+        <div class="chbox"><div class="chttl">WindSpeed(Micro)</div><div class="chcanvas-wrap"><canvas id="cMicroWind"></canvas></div></div>
+        <div class="chbox"><div class="chttl">LightIntensity(Micro)</div><div class="chcanvas-wrap"><canvas id="cMicroLux"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Crop Height Trend</div><div class="chcanvas-wrap"><canvas id="cCropHt"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- SOIL TAB -->
+    <div id="tabSoil" class="tab-panel">
+      <div class="param-bar">
+        <span class="param-bar-dot" style="background:#ff9800;"></span>
+        Soil & Water Parameters
+      </div>
+      <div class="charts-3col">
+        <div class="chbox"><div class="chttl">Nitrogen – N (mg/kg)</div><div class="chcanvas-wrap"><canvas id="cSoilN"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Phosphorus – P (mg/kg)</div><div class="chcanvas-wrap"><canvas id="cSoilP"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Soil pH</div><div class="chcanvas-wrap"><canvas id="cSoilPH"></canvas></div></div>
+        <div class="chbox"><div class="chttl">TDS – Water Quality (ppm)</div><div class="chcanvas-wrap"><canvas id="cTDS"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Soil Moisture (%)</div><div class="chcanvas-wrap"><canvas id="cMoisture"></canvas></div></div>
+        <div class="chbox"><div class="chttl">Potassium – K (mg/kg)</div><div class="chcanvas-wrap"><canvas id="cSoilK"></canvas></div></div>
+      </div>
+    </div>
+
+  </div><!-- end right-half -->
+
+</div><!-- end body-split -->
+
+<!-- ═══════════════════════════════════════
+     ADVISORY
+════════════════════════════════════════ -->
+<div class="adv-section">
+  <div class="adv-main-title">WEATHER, CROP &amp; SOIL BASED LIVE AGRO-ADVISORY</div>
+
+  <div class="adv-two-col">
+
+    <!-- LEFT: Irrigation -->
+    <div class="adv-irr-col">
+      <div class="adv-sub-title">Irrigation Scheduling</div>
+      <div class="irr-item irr-green"><b>✅ No Irrigation Required Today</b><br>Soil moisture 34.2% – above threshold (30%). Monitor tomorrow.</div>
+      <div class="irr-item irr-amber"><b>⚠️ Forecast Advisory</b><br>Light showers expected in 48 hrs. Delay irrigation.</div>
+      <div class="irr-item irr-blue"><b>ℹ️ Drip @ 3 L/plant if moisture &lt; 28%</b><br>Initiate between 06:00–08:00 AM if needed.</div>
+    </div>
+
+    <!-- RIGHT: Pest Table -->
+    <div class="adv-pest-col">
+      <div class="adv-sub-title">Pest &amp; Disease Forecast</div>
+      <table class="pest-tbl">
+        <thead>
+          <tr>
+            <th>S.No.<br><span class="tel">క.సం.</span></th>
+            <th>Pest/Disease<br><span class="tel">చీడపీడలు</span></th>
+            <th>Favourable Conditions Met<br><span class="tel">అనుకూల పరిస్థితులు</span></th>
+            <th>Probability of Outbreak<br><span class="tel">సంభావ్యత</span></th>
+            <th>IPM Advice</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>White Fly / Meal Bugs<br><span class="tel">శనగపచ్చ పురుగు</span></td><td>3 of 3</td><td><b style="color:#c62828">High – 78%</b></td><td></td></tr>
+          <tr class="ipm-red"><td colspan="5">Apply fish oil + Teepol @ 3–3.5 L + 500 ml/ha. Apply fish oil resin soap @ 1.4–1.5 kg/ha.</td></tr>
+          <tr><td>2</td><td>Leaf Curl – Murda<br><span class="tel">ఆకు మురి వ్యాధి</span></td><td>2 of 3</td><td><b style="color:#e65100">Medium – 52%</b></td><td></td></tr>
+          <tr class="ipm-orange"><td colspan="5">Remove &amp; destroy infected plants. Spray Imidacloprid 0.3 ml/L water.</td></tr>
+          <tr><td>3</td><td>Aphids<br><span class="tel">అఫిడ్స్</span></td><td>1 of 3</td><td><b style="color:#f57f17">Low – 22%</b></td><td></td></tr>
+          <tr class="ipm-yellow"><td colspan="5">Monitor weekly. Apply neem oil @ 5 ml/L if population increases.</td></tr>
+          <tr><td>4</td><td>Powdery Mildew<br><span class="tel">పొడి తెగులు</span></td><td>0 of 3</td><td><b style="color:#2e7d32">Nil – 0%</b></td><td></td></tr>
+          <tr class="ipm-green2"><td colspan="5">No action required. Continue monitoring.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Fertilizer row -->
+  <div class="fert-row">
+    <div class="adv-sub-title">Fertilizer &amp; Crop Advisory</div>
+    <div class="fert-4col">
+      <div class="fert-c">🧪 <b>Nitrogen – Adequate</b><br><small>142 mg/kg. No top dressing needed this week.</small></div>
+      <div class="fert-c">🪨 <b>Phosphorus – Marginal</b><br><small>38 mg/kg. Apply SSP @ 20 kg/acre if drops below 30.</small></div>
+      <div class="fert-c">⚗️ <b>pH – Slightly Acidic (6.8)</b><br><small>Apply lime @ 100 kg/acre to raise towards 7.0–7.5.</small></div>
+      <div class="fert-c">💧 <b>Water Quality – Good (480 ppm)</b><br><small>Suitable for irrigation. No treatment required.</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="site-footer">
+  Powered by <b>000webhost</b> &nbsp;|&nbsp; ANGRAU Farm Intelligence Network – APSARA &nbsp;|&nbsp; ESP32 IoT Cloud Platform
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
